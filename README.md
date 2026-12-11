@@ -8,7 +8,7 @@
 
 **## How to run**
 
-Windows: double-click "Play Chase Game.bat"
+Windows: double-click "Start.bat"
 
 Other systems: run "python game\_core\_code.py" inside the game folder
 
