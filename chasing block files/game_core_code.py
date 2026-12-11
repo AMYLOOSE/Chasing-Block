@@ -160,7 +160,7 @@ while baby_run == True :
         score_text = font.render("Score: " + str(score),True,(255,255,255))
         screen.blit(score_text,(10,10))
         best_score_txt = font.render(f"Best Score : {best_score}",True,(255,255,255))
-        screen.blit(best_score_txt,(600,10))
+        screen.blit(best_score_txt,(500,10))
 
     #imagnery reactangle around png
         player_rect = pygame.Rect(x1,y1,size,size)
