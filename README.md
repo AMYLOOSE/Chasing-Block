@@ -40,11 +40,11 @@ Press Key 'R' To PLay Again
 
 #ABOUT GAME :
 
-1. To collect points , you have to touch white object (it will give +1 point), after touching it will be teleport to random place .(NOTE:- That White object will move randomly )
-<img width="20" height="20" alt="enemy_object" src="https://github.com/user-attachments/assets/4e6bbd6a-f9a5-4c33-9cc6-2e201768da34" />
+1. To collect points , you have to touch white object <img width="20" height="20" alt="enemy_object" src="https://github.com/user-attachments/assets/4e6bbd6a-f9a5-4c33-9cc6-2e201768da34" /> (it will give +1 point), after touching it will be teleport to random place .(NOTE:- That White object will move randomly )
 
-2. DANGER : it is moody Hitman , it moves randomly but if it touches you ---> GAME OVER
-   <img width="20" height="20" alt="danger" src="https://github.com/user-attachments/assets/3a6f7426-322c-417d-8e9e-8cabbc46fe8d" />
+
+2. DANGER : it is moody Hitman    <img width="20" height="20" alt="danger" src="https://github.com/user-attachments/assets/3a6f7426-322c-417d-8e9e-8cabbc46fe8d" />, it moves randomly but if it touches you ---> GAME OVER
+
 
 That's all for now 
 
