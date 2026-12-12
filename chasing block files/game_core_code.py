@@ -71,6 +71,13 @@ try :
 except :
     best_score = 0
 
+#%%---------------------------%%#
+#below code will help in pause menu 
+paused  = False
+frozen_frame = None
+resume_button = pygame.Rect(300,240,200,60)
+quit_button = pygame.Rect(300,320,200,60)
+
 ##___________________MAIN~CODE___________________##
 
 baby_run = True
@@ -81,11 +88,18 @@ while baby_run == True :
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             baby_run = False
+
         if event.type == pygame.KEYDOWN:
-            if event.key == pygame.K_ESCAPE:
-                baby_run = False
+            if event.key == pygame.K_ESCAPE :
+                paused = not paused
+                if paused :
+                    frozen_frame = screen.copy()
+                    #i can add here music command to stop it in future
+                #else :
+                    #i cam add here music command to not stop it in future
+                
             if event.key == pygame.K_r and game_over:
-            # reset everything to the starting values
+                        # reset everything to the starting values
                 score = 0
                 x, y = 400, 300
                 vx, vy = 0, 0
@@ -97,7 +111,37 @@ while baby_run == True :
                 game_over = False
                 game_over_sound_effect = 0
 
-    if not game_over:
+
+        if event.type == pygame.MOUSEBUTTONDOWN and paused:
+            if resume_button.collidepoint(event.pos):
+                paused = False
+                #music unpause()
+
+            if quit_button.collidepoint(event.pos):
+                baby_run = False
+
+
+            
+    if paused:
+        screen.blit(frozen_frame , (0,0))
+
+        overlay = pygame.Surface((800,600))
+        overlay.set_alpha(150)
+        overlay.fill((0,0,1))
+        screen.blit(overlay,(0,0))
+
+        title = font.render("PAUSED",True , (255,255,254))
+        screen.blit(title,title.get_rect(center=(400,180)))
+
+        mouse = pygame.mouse.get_pos()
+        for button,label in ((resume_button , "RESUME"),(quit_button , "QUIT")):
+            color = (80,200,120) if button.collidepoint(mouse) else (50,150,90)
+            pygame.draw.rect(screen,color,button)
+            text = font.render(label,True,(255,255,255))
+            screen.blit(text,text.get_rect(center = button.center))
+
+
+    elif not game_over:
 
 #--------------------------------------------------
         timer += 1
