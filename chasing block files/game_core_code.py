@@ -10,7 +10,7 @@ screen = pygame.display.set_mode((800,600))
 clock = pygame.time.Clock()
 
 #from this i can change the name of game :->
-pygame.display.set_caption("Chase Game :->")
+pygame.display.set_caption("Chasing Block :->")
 
 #from this i can set icon of my game , ohhhh yeah
 icon = pygame.image.load("icon.png")
@@ -60,6 +60,7 @@ danger = pygame.image.load("danger.png").convert_alpha()
 dx2 , dy2 = 600 , 400
 dvx , dvy = 0 , 0
 danger_timer = 0
+speed_multiplyer = 1
 
 #%%-------------------------------%%#
 #this code will help me to store best score , in case something fking thing happen , it will automatically put best score best score  = 0
@@ -82,8 +83,16 @@ quit_button = pygame.Rect(300,320,200,60)
 
 baby_run = True
 game_over = False
+game_started = False
+start_button = pygame.Rect(300,260,200,60)
+menu_quit_button = pygame.Rect(300 , 340 , 200,60)
+small_font = pygame.font.Font("Silkscreen-Bold.ttf",14)
+big_font = pygame.font.Font("Silkscreen-Bold.ttf",52)
+menu_clik_sound = pygame.mixer.Sound("menu_click_sound.ogg")
 game_over_sound_effect = 0
 game_over_sound = pygame.mixer.Sound("Game _over_sound.ogg")
+
+
 while baby_run == True :
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
@@ -91,13 +100,21 @@ while baby_run == True :
 
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_ESCAPE :
-                paused = not paused
-                if paused :
-                    frozen_frame = screen.copy()
+                menu_clik_sound.play()
+                if not game_started:
+                    baby_run = False
+                elif not game_over:
+                    paused = not paused
+                    if paused :
+                        frozen_frame = screen.copy()
                     #i can add here music command to stop it in future
                 #else :
                     #i cam add here music command to not stop it in future
                 
+            if event.key in (pygame.K_SPACE , pygame.K_RETURN )and not game_started:
+                game_started = True
+                menu_clik_sound.play()
+
             if event.key == pygame.K_r and game_over:
                         # reset everything to the starting values
                 score = 0
@@ -110,19 +127,47 @@ while baby_run == True :
                 danger_timer = 0
                 game_over = False
                 game_over_sound_effect = 0
+                speed_multiplyer = 1
+                
 
+        if event.type == pygame.MOUSEBUTTONDOWN and not game_started:
+            if start_button.collidepoint(event.pos):
+                game_started = True
+                menu_clik_sound.play()
+            if menu_quit_button.collidepoint(event.pos):
+                baby_run = False
+                menu_clik_sound.play()
 
         if event.type == pygame.MOUSEBUTTONDOWN and paused:
             if resume_button.collidepoint(event.pos):
                 paused = False
+                menu_clik_sound.play()
                 #music unpause()
 
             if quit_button.collidepoint(event.pos):
                 baby_run = False
+                menu_clik_sound.play()
 
+    if not game_started:
+        screen.fill((20,21,30))
 
-            
-    if paused:
+        title = big_font.render("CHASING BLOCK",True,(100,200,1))
+        screen.blit(title , title.get_rect(center = (400,100)))
+
+        best_txt = font.render(f"Best Score : {best_score}",True,(255,215,1))
+        screen.blit(best_txt , best_txt.get_rect(center = (400,210))) 
+
+        mouse = pygame.mouse.get_pos()
+        for button , label in ((start_button,"START"),(menu_quit_button,"QUIT")):
+            color = (80 , 200 , 120) if button.collidepoint(mouse) else (50,150,90)
+            pygame.draw.rect(screen,color,button)
+            text = font.render(label,True , (255,255,255))
+            screen.blit(text,text.get_rect(center = button.center))
+
+        hint = small_font.render(f"Arrow Keys / WASD to move - ESC to pause {"\n"}          Enjoy The Game Brother :-) {"\n"}        Also Plz Give advice also , plz",True,(161,161,178))
+        screen.blit(hint,hint.get_rect(center = (400,450)))
+               
+    elif paused:
         screen.blit(frozen_frame , (0,0))
 
         overlay = pygame.Surface((800,600))
@@ -160,11 +205,11 @@ while baby_run == True :
 
         danger_timer +=1
         if danger_timer >=21:
-            dvx = random.choice([-5,0,5])
-            dvy = random.choice([-5,0,5])
+            dvx = random.choice([(-5)*speed_multiplyer,0,(5)*speed_multiplyer])
+            dvy = random.choice([(-5)*speed_multiplyer,0,(5)*speed_multiplyer])
             danger_timer = 0
 
-        dx2 += dvx
+        dx2 += dvx  
         dy2 += dvy
 
         dx2 = max(0,min(dx2,800-size))
@@ -222,6 +267,8 @@ while baby_run == True :
             point_sound.play()
             if score%100 == 0 :
                 hundreath_point.play() 
+            if score % 11 == 0 and speed_multiplyer < 2.2 :
+                speed_multiplyer = speed_multiplyer + 0.1
             x=random.randint(0,800-size) #teleport enemy
             y=random.randint(0,600-size)
 
