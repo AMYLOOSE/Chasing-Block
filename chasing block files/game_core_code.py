@@ -50,8 +50,8 @@ player_speed = 3
 #$$-----------SCORE-BOARD---------------$$#
 score = 0
 font = pygame.font.Font("Silkscreen-Bold.ttf",24)
-point_sound = pygame.mixer.Sound("poop_coin.wav")
-hundreath_point = pygame.mixer.Sound("100n_point.wav")
+point_sound = pygame.mixer.Sound("poop_coin.ogg")
+hundreath_point = pygame.mixer.Sound("100n_point.ogg")
 
 #$$-------------------------------------$$#
 
