@@ -4,7 +4,9 @@ import random
 pygame.init()
 
 #setting my window where my game gonna run 
-screen = pygame.display.set_mode((800,600))
+HUD = 40
+screen = pygame.display.set_mode((800,600 + HUD))
+play_area = pygame.Rect(0,HUD,800,600)
 
 #this line of code , just create virtual clock
 clock = pygame.time.Clock()
@@ -23,7 +25,7 @@ size = 20
 
 
 #position of my enemy_object 
-x,y = 400 , 300
+x,y = 400 , 300+HUD
 
 #current direction of my enemy_object
 vx , vy = 0,0
@@ -38,14 +40,23 @@ timer = 0
 player = pygame.image.load("player.png").convert_alpha()
 
 #position of my player
-x1,y1 = 100 , 100
+x1,y1 = 100 , 100+HUD
 
 #player speed
 player_speed = 3
 
-
-
 '''**---------------------------------**'''
+
+#**-------------------HISTORY-----------------------**#
+
+with open("history.txt","a+") as f:
+    f.seek(0)
+    history = f.read().splitlines()[-10:]
+
+
+
+
+#**-------------------------------------------------**#
 
 #$$-----------SCORE-BOARD---------------$$#
 score = 0
@@ -57,7 +68,7 @@ hundreath_point = pygame.mixer.Sound("100n_point.ogg")
 
 #%%----------------DANGER---------%%#
 danger = pygame.image.load("danger.png").convert_alpha()
-dx2 , dy2 = 600 , 400
+dx2 , dy2 = 600 , 400+HUD
 dvx , dvy = 0 , 0
 danger_timer = 0
 speed_multiplyer = 1
@@ -92,6 +103,14 @@ menu_clik_sound = pygame.mixer.Sound("menu_click_sound.ogg")
 game_over_sound_effect = 0
 game_over_sound = pygame.mixer.Sound("Game _over_sound.ogg")
 
+play_time = 0
+dt = 0
+
+show_history = False
+history_icon = pygame.image.load("history_icon.png").convert_alpha()
+history_button = history_icon.get_rect(topright=(780,20))
+back_icon = pygame.image.load("back_icon.png").convert_alpha()
+back_button = back_icon.get_rect(topleft=(20,20))
 
 while baby_run == True :
     for event in pygame.event.get():
@@ -102,7 +121,10 @@ while baby_run == True :
             if event.key == pygame.K_ESCAPE :
                 menu_clik_sound.play()
                 if not game_started:
-                    baby_run = False
+                    if show_history:
+                        show_history = False
+                    else:
+                        baby_run = False
                 elif not game_over:
                     paused = not paused
                     if paused :
@@ -111,32 +133,42 @@ while baby_run == True :
                 #else :
                     #i cam add here music command to not stop it in future
                 
-            if event.key in (pygame.K_SPACE , pygame.K_RETURN )and not game_started:
+            if event.key in (pygame.K_SPACE , pygame.K_RETURN )and not game_started and not show_history:
                 game_started = True
                 menu_clik_sound.play()
 
             if event.key == pygame.K_r and game_over:
                         # reset everything to the starting values
                 score = 0
-                x, y = 400, 300
+                x, y = 400, 300+HUD
                 vx, vy = 0, 0
                 timer = 0
-                x1, y1 = 100, 100
-                dx2, dy2 = 600, 400
+                x1, y1 = 100, 100+HUD
+                dx2, dy2 = 600, 400+HUD
                 dvx, dvy = 0, 0
                 danger_timer = 0
                 game_over = False
                 game_over_sound_effect = 0
                 speed_multiplyer = 1
+                play_time = 0
                 
 
         if event.type == pygame.MOUSEBUTTONDOWN and not game_started:
-            if start_button.collidepoint(event.pos):
+            if show_history:
+                if back_button.collidepoint(event.pos):
+                    show_history = False
+                    menu_clik_sound.play()
+
+            elif history_button.collidepoint(pygame.mouse.get_pos()):
+                show_history = True
+                menu_clik_sound.play()
+            elif start_button.collidepoint(event.pos):
                 game_started = True
                 menu_clik_sound.play()
-            if menu_quit_button.collidepoint(event.pos):
+            elif menu_quit_button.collidepoint(event.pos):
                 baby_run = False
                 menu_clik_sound.play()
+            
 
         if event.type == pygame.MOUSEBUTTONDOWN and paused:
             if resume_button.collidepoint(event.pos):
@@ -144,11 +176,25 @@ while baby_run == True :
                 menu_clik_sound.play()
                 #music unpause()
 
-            if quit_button.collidepoint(event.pos):
+            elif quit_button.collidepoint(event.pos):
                 baby_run = False
                 menu_clik_sound.play()
 
-    if not game_started:
+            
+
+            
+    if not game_started and show_history:
+        screen.fill((20,21,30))
+        for i,row in enumerate(reversed(history)):
+            s,m,sec = row.split("\t")
+            line = f"{i+1}.    {s} pts {int(m):02}:{int(sec):02}"
+            text = font.render(line,True,(255,255,255))
+            screen.blit(text,text.get_rect(center=(400,140+i*38)))
+
+        screen.blit(back_icon,back_button)
+        
+
+    elif not game_started:
         screen.fill((20,21,30))
 
         title = big_font.render("CHASING BLOCK",True,(100,200,1))
@@ -166,11 +212,13 @@ while baby_run == True :
 
         hint = small_font.render(f"Arrow Keys / WASD to move - ESC to pause {"\n"}          Enjoy The Game Brother :-) {"\n"}        Also Plz Give advice also , plz",True,(161,161,178))
         screen.blit(hint,hint.get_rect(center = (400,450)))
+
+        screen.blit(history_icon,history_button)
                
     elif paused:
         screen.blit(frozen_frame , (0,0))
 
-        overlay = pygame.Surface((800,600))
+        overlay = pygame.Surface((800,600+HUD))
         overlay.set_alpha(150)
         overlay.fill((0,0,1))
         screen.blit(overlay,(0,0))
@@ -184,10 +232,9 @@ while baby_run == True :
             pygame.draw.rect(screen,color,button)
             text = font.render(label,True,(255,255,255))
             screen.blit(text,text.get_rect(center = button.center))
-
-
+    
     elif not game_over:
-
+        play_time += dt
 #--------------------------------------------------
         timer += 1
         if timer >= 20:
@@ -199,7 +246,7 @@ while baby_run == True :
         y += vy
 
         x = max(0,min(x,800 - size ))
-        y = max(0,min(y,600 - size ))
+        y = max(HUD,min(y,HUD+600 - size ))
 
 #------------------------------------------------------
 
@@ -213,7 +260,7 @@ while baby_run == True :
         dy2 += dvy
 
         dx2 = max(0,min(dx2,800-size))
-        dy2 = max(0,min(dy2,600-size))
+        dy2 = max(HUD,min(dy2,HUD+600-size))
 
 
 #-----------------------------------------------------------
@@ -231,11 +278,11 @@ while baby_run == True :
             y1+=player_speed
     
         x1 = max(0,min(x1,800-size))
-        y1 = max(0,min(y1,600-size))
-
-
+        y1 = max(HUD,min(y1,HUD+600-size))
+        screen.fill((20, 20, 30)) 
+        pygame.draw.rect(screen,(45,45,70),(0,0,800,HUD))
     #for enemy_object
-        screen.fill((20, 20, 30))      #  paint the whole window dark blue-grey
+             #  paint the whole window dark blue-grey
         screen.blit(enemy_object, (x, y))      #  draw the face at its current position
 
 
@@ -250,6 +297,9 @@ while baby_run == True :
         screen.blit(score_text,(10,10))
         best_score_txt = font.render(f"Best Score : {best_score}",True,(255,255,255))
         screen.blit(best_score_txt,(500,10))
+        minutes , seconds = divmod(int(play_time),60)
+        time_text = font.render(f"{minutes:02}:{seconds:02}",True,(255,255,255))
+        screen.blit(time_text,time_text.get_rect(center = (350,HUD//2 + 5)))
 
     #imagnery reactangle around png
         player_rect = pygame.Rect(x1,y1,size,size)
@@ -270,30 +320,39 @@ while baby_run == True :
             if score % 11 == 0 and speed_multiplyer < 2.2 :
                 speed_multiplyer = speed_multiplyer + 0.1
             x=random.randint(0,800-size) #teleport enemy
-            y=random.randint(0,600-size)
+            y=random.randint(HUD,HUD+600-size)
 
 
     if game_over:
         over_text = font.render("GAME OVER",True,(255,80,80))
         final_score = font.render(f"Score : {score}",True,(255,255,255))
+        hint_1 = font.render("Press R to Try Again",True,(100,100,100))
+        screen.blit(hint_1,(265,400))
         screen.blit(over_text,(330,250))
         screen.blit(final_score,(330,320))
+
+        
         if game_over_sound_effect == 0:
             game_over_sound.play()
             game_over_sound_effect = 1
+
+            history.append(f"{score}\t{minutes}\t{seconds}")
+            history = history[-10:]
+            with open("history.txt","w") as f:
+                f.write("\n".join(history))
 
             if score > best_score :
                 best_score = score
                 with open("best_score.txt","w") as f:
                     f.write(str(best_score))
 
-
+    
     pygame.display.flip()          #  show the fi,nished frame on the screen
     
     
 
 
     #fps and speed decider 
-    clock.tick(60)
+    dt = clock.tick(60)/1000
 
 pygame.quit()
